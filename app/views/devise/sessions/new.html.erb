@@ -26,7 +26,13 @@
     <div class="grow border-t border-gray-200"></div>
   </div>
 
-    <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name),
+                 data: {
+                   controller: "email-suggestion doubted-email",
+                   action: "focusout->email-suggestion#suggest input->doubted-email#reconsider",
+                   email_suggestion_prompt_value: t("devise.passwordless.did_you_mean"),
+                   doubted_email_address_value: @doubted_email
+                 }) do |f| %>
       <div class="bg-gray-100 rounded-lg pt-5 pb-6 px-5">
 
         <legend class="text-md font-normal text-gray-600 mx-auto mb-4 w-fit inline-flex gap-1.5 items-center">
@@ -34,13 +40,45 @@
           <%= t('simple_form.labels.user.session.login_with_email') %>
         </legend>
       <input type="hidden" name="remember" value="true">
+      <%# Honeypot: off screen, so people never see it. A bot that fills in
+          every field trips it (Users::SessionsController::HONEYPOT_FIELD). %>
+      <div aria-hidden="true" style="position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden;">
+        <label>Nettside (la stå tom)
+          <input type="text" name="<%= Users::SessionsController::HONEYPOT_FIELD %>" tabindex="-1" autocomplete="off" value="">
+        </label>
+      </div>
       <%= f.label :email, class: "text-sm font-medium text-gray-500 text-center md:text-left mb-1 md:mb-0.5" do %>
         E-post
       <% end %>
       <div class="flex flex-col md:flex-row gap-2 justify-items-stretch align-baseline">
         <%= f.text_field :email, type: "email", class: "text_field" %>
-        <%= f.submit value: "Send lenke", class: 'button submit' %>
+        <%# Disabled while the address is in doubt: sending it again would only
+            ask again. Editing the address enables it (doubted_email_controller). %>
+        <%= f.submit value: "Send lenke",
+                     class: "button submit disabled:opacity-40 disabled:cursor-not-allowed",
+                     disabled: @doubted_email.present?,
+                     data: { doubted_email_target: "submit" } %>
       </div>
+      <p class="hidden mt-3 text-sm text-gray-600 text-center md:text-left"
+         aria-live="polite"
+         data-email-suggestion-target="line"></p>
+      <% if @doubted_email %>
+        <%# DNS says the domain takes no mail. It can be wrong, so we ask rather
+            than refuse: "send allikevel" sends the form again with the address
+            confirmed. Drawn as a speech bubble from the disabled button, so it
+            reads as the reason the button is disabled. %>
+        <div class="relative mt-4 rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-700"
+             role="alert"
+             data-doubted-email-target="bubble">
+          <span class="absolute -top-[7px] left-1/2 md:left-auto md:right-10 h-3 w-3 rotate-45 border-l border-t border-gray-300 bg-white"
+                aria-hidden="true"></span>
+          <%= t("devise.passwordless.undeliverable_email_html",
+                domain: @doubted_email.split("@", 2).last,
+                send_anyway: tag.button(t("devise.passwordless.send_anyway"),
+                                        type: "submit", name: "confirmed_email", value: @doubted_email,
+                                        class: "underline text-lnu-pink cursor-pointer")) %>
+        </div>
+      <% end %>
       </div>
     <% end %>
 

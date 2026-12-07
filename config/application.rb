@@ -79,5 +79,9 @@ module LokalerLnuNo
                                                           ActiveSupport::TimeWithZone,
                                                           ActiveSupport::TimeZone,
                                                           ActiveSupport::HashWithIndifferentAccess]
+
+    # Ask DNS whether a new sign-up's e-mail domain takes mail (EmailDomainCheck).
+    # Off in tests, which bring their own lookup.
+    config.x.email_domain_check = !Rails.env.test?
   end
 end

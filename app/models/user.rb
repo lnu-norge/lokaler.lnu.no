@@ -22,6 +22,7 @@ class User < ApplicationRecord
   has_many :user_presence_logs, dependent: :destroy
 
   validates :organization_name, presence: true, if: -> { in_organization == true }
+  validates :email, presence: true, length: { maximum: 254 }, format: { with: URI::MailTo::EMAIL_REGEXP }
 
   # Scopes for STI
   scope :humans, -> { where(type: nil) }

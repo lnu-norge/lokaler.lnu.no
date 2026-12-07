@@ -6,6 +6,13 @@ RSpec.describe User, type: :model do
   it "can create a user" do
     expect(Fabricate(:user)).to be_truthy
   end
+
+  it "only takes an e-mail address as e-mail" do
+    expect(Fabricate.build(:user, email: "ola@example.com")).to be_valid
+    expect(Fabricate.build(:user, email: "' union select null,null-- -")).not_to be_valid
+    expect(Fabricate.build(:user, email: "ola nordmann@example.com")).not_to be_valid
+    expect(Fabricate.build(:user, email: "")).not_to be_valid
+  end
 end
 
 # == Schema Information

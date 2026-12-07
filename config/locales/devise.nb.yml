@@ -1,7 +1,12 @@
 nb:
   devise:
     passwordless:
-      not_found_in_database: "Fant ingen bruker på den e-postadressen"
+      invalid_email: "Det ser ikke ut som en e-postadresse. Sjekk at den er skrevet riktig."
+      undeliverable_email_html: "Lenken er ikke sendt ennå. DNS sier <strong>%{domain}</strong> ikke kan ta imot e-poster. Rett adressen om den er feil, eller %{send_anyway}."
+      send_anyway: "send lenken allikevel"
+      too_many_attempts: "For mange forsøk på kort tid. Vent litt og prøv igjen."
+      something_went_wrong: "Noe gikk galt. Last siden på nytt og prøv igjen."
+      did_you_mean: "Mente du %{address}?"
       magic_link_sent: "Sendt til %{email}! Sjekk spam om du ikke finner den :)"
     failure:
       magic_link_invalid: "Lenken er utløpt eller ugyldig. Be om en ny en!"
