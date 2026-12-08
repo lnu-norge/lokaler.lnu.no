@@ -13,8 +13,14 @@ application.register("clickable-row", ClickableRowController)
 import AutosaveWhileTypingController from "./autosave_while_typing_controller"
 application.register("autosave-while-typing", AutosaveWhileTypingController)
 
+import DoubtedEmailController from "./doubted_email_controller"
+application.register("doubted-email", DoubtedEmailController)
+
 import DuplicateCheckerController from "./duplicate_checker_controller"
 application.register("duplicate-checker", DuplicateCheckerController)
+
+import EmailSuggestionController from "./email_suggestion_controller"
+application.register("email-suggestion", EmailSuggestionController)
 
 import FlashController from "./flash_controller"
 application.register("flash", FlashController)
